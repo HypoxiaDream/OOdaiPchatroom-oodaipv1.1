@@ -1,0 +1,299 @@
+/* OODaiP聊天室自定义样式 */
+
+/* 全局样式 */
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: #121212;
+    color: #ffffff;
+}
+
+/* 聊天消息样式 */
+.message {
+    max-width: 80%;
+    margin-bottom: 10px;
+    padding: 10px 15px;
+    border-radius: 18px;
+    word-wrap: break-word;
+}
+
+/* 自己的消息 */
+.message.own {
+    background-color: #00A3FF;
+    color: white;
+    margin-left: auto;
+    border-bottom-right-radius: 5px;
+}
+
+/* 他人的消息 */
+.message.other {
+    background-color: #1E1E2E;
+    color: white;
+    margin-right: auto;
+    border-bottom-left-radius: 5px;
+}
+
+/* 系统消息 */
+.message.system {
+    background-color: #1E1E2E;
+    color: #6E7681;
+    margin: 0 auto;
+    text-align: center;
+    border-radius: 10px;
+    font-size: 12px;
+}
+
+/* 音乐卡片样式 */
+.music-card {
+    background: linear-gradient(135deg, #1E1E2E 0%, #2A2A40 100%);
+    border-radius: 12px;
+    padding: 15px;
+    margin: 10px 0;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+}
+
+.music-card img {
+    border-radius: 8px;
+    transition: transform 0.3s ease;
+}
+
+.music-card img:hover {
+    transform: scale(1.05);
+}
+
+/* 音频播放器样式 */
+audio {
+    width: 100%;
+    background-color: #2A2A40;
+    border-radius: 8px;
+    padding: 5px;
+}
+
+/* 新闻卡片样式 */
+.news-card {
+    background-color: #1E1E2E;
+    border-radius: 12px;
+    padding: 15px;
+    margin: 10px 0;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.news-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+}
+
+.news-card h3 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #ffffff;
+}
+
+.news-card p {
+    font-size: 14px;
+    color: #A0AEC0;
+    margin-bottom: 10px;
+    line-height: 1.5;
+}
+
+.news-card a {
+    color: #00A3FF;
+    text-decoration: none;
+    font-size: 13px;
+    transition: color 0.2s ease;
+}
+
+.news-card a:hover {
+    color: #33BFFF;
+    text-decoration: underline;
+}
+
+/* 天气卡片样式 */
+.weather-card {
+    background: linear-gradient(135deg, #0F4C81 0%, #1A3A5F 100%);
+    border-radius: 12px;
+    padding: 15px;
+    margin: 10px 0;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* 电影卡片样式 */
+.movie-container {
+    position: relative;
+    margin: 10px 0;
+}
+
+.close-movie-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background-color: rgba(0, 0, 0, 0.7);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 10;
+}
+
+.close-movie-btn:hover {
+    background-color: rgba(0, 0, 0, 0.9);
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .message {
+        max-width: 90%;
+    }
+    
+    .music-card {
+        padding: 10px;
+    }
+    
+    .music-card img {
+        width: 120px;
+        height: 120px;
+    }
+}
+
+/* 侧边栏样式 */
+.sidebar {
+    width: 250px;
+    height: 100vh;
+    background-color: #1f2937;
+    padding: 20px 0;
+    box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+    overflow-y: auto;
+    transition: all 0.3s ease;
+}
+
+/* 侧边栏隐藏状态 */
+.sidebar.hidden {
+    transform: translateX(-100%);
+    position: fixed;
+    z-index: 10;
+}
+
+/* 在线用户列表样式 */
+#online-users-container {
+    display: block !important;
+    scrollbar-width: thin;
+    scrollbar-color: #4b5563 #1f2937;
+}
+
+/* 在线用户列表滚动条样式 */
+#online-users-container::-webkit-scrollbar {
+    width: 4px;
+}
+
+#online-users-container::-webkit-scrollbar-track {
+    background: #1f2937;
+}
+
+#online-users-container::-webkit-scrollbar-thumb {
+    background-color: #4b5563;
+    border-radius: 20px;
+}
+
+/* 在线用户项样式 */
+.online-user-item {
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+    color: #e5e7eb;
+    font-size: 14px;
+    animation: fadeInRight 0.3s ease-out;
+}
+
+.online-user-item:hover {
+    background-color: #374151;
+    transform: translateX(4px);
+}
+
+/* 当前用户标记 */
+.online-user-item.current-user {
+    background-color: rgba(59, 130, 246, 0.2);
+    border-left: 3px solid #3b82f6;
+}
+
+.online-user-item.current-user::after {
+    content: '（我）';
+    font-size: 11px;
+    color: #9ca3af;
+    margin-left: 4px;
+}
+
+.online-user-status {
+    width: 8px;
+    height: 8px;
+    background-color: #10b981;
+    border-radius: 50%;
+    margin-right: 8px;
+    animation: pulse 2s infinite;
+}
+
+/* 淡入动画 */
+@keyframes fadeInRight {
+    from {
+        opacity: 0;
+        transform: translateX(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes pulse {
+    0% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.5;
+    }
+    100% {
+        opacity: 1;
+    }
+}
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+    .sidebar {
+        width: 220px;
+        position: fixed;
+        z-index: 10;
+    }
+
+    .chat-container {
+        margin-left: 0;
+    }
+
+    .mobile-header {
+        display: flex;
+    }
+
+    /* 移动端优化在线用户列表 */
+    #online-users-container {
+        max-height: 120px;
+    }
+}
+
+/* 小屏幕设备上的侧边栏优化 */
+@media (max-width: 480px) {
+    .sidebar {
+        width: 200px;
+    }
+
+    .online-user-item {
+        font-size: 13px;
+        padding: 6px 8px;
+    }
+}

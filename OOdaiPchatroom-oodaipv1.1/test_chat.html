@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Room Test</title>
+    <script src="https://cdn.socket.io/4.5.1/socket.io.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            padding: 0;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .chat {
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            padding: 10px;
+            margin-bottom: 10px;
+            height: 400px;
+            overflow-y: scroll;
+        }
+        .message {
+            margin: 5px 0;
+            padding: 5px;
+            border-bottom: 1px solid #eee;
+        }
+        .user {
+            color: blue;
+        }
+        .system {
+            color: green;
+            font-style: italic;
+        }
+        input {
+            padding: 8px;
+            margin-right: 5px;
+            width: 300px;
+        }
+        button {
+            padding: 8px 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Chat Room Test</h1>
+        <div class="chat" id="chat"></div>
+        <div>
+            <input type="text" id="nickname" placeholder="Nickname" value="TestUser">
+            <input type="text" id="room" placeholder="Room" value="general">
+            <input type="text" id="message" placeholder="Message">
+            <button onclick="sendMessage()">Send</button>
+            <button onclick="testNewsCommand()">Test @News</button>
+        </div>
+    </div>
+
+    <script>
+        // 连接到Socket.IO服务器
+        const socket = io('http://localhost:5000');
+        let nickname = document.getElementById('nickname').value;
+        let room = document.getElementById('room').value;
+
+        // 连接成功时触发
+        socket.on('connect', () => {
+            addMessage('System', 'Connected to server', 'system');
+            // 加入房间
+            socket.emit('join_room', { nickname: nickname, room: room });
+        });
+
+        // 接收消息
+        socket.on('receive_message', (data) => {
+            addMessage(data.nickname, data.message, data.type);
+        });
+
+        // 发送消息
+        function sendMessage() {
+            const message = document.getElementById('message').value;
+            if (message) {
+                socket.emit('send_message', { 
+                    nickname: nickname, 
+                    message: message, 
+                    room: room 
+                });
+                document.getElementById('message').value = '';
+            }
+        }
+
+        // 测试@新闻命令
+        function testNewsCommand() {
+            const newsMessage = '@新闻';
+            socket.emit('send_message', { 
+                nickname: nickname, 
+                message: newsMessage, 
+                room: room 
+            });
+        }
+
+        // 添加消息到聊天窗口
+        function addMessage(nickname, message, type = 'user') {
+            const chat = document.getElementById('chat');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            messageDiv.innerHTML = `<strong>${nickname}:</strong> ${message}`;
+            chat.appendChild(messageDiv);
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        // 监听回车键
+        document.getElementById('message').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>

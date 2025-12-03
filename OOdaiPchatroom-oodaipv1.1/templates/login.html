@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OODaiP聊天室 - 登录</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        neon: {
+                            pink: '#FF2A6D',
+                            blue: '#05D9E8',
+                            purple: '#D300C5',
+                            green: '#00FF95',
+                            yellow: '#FFD166',
+                            orange: '#FF6B35'
+                        },
+                        dark: {
+                            900: '#050A15',
+                            800: '#0A1121',
+                            700: '#121B33',
+                            600: '#1E2943',
+                            500: '#2D3B60'
+                        }
+                    },
+                    fontFamily: {
+                        cyber: ['Orbitron', 'sans-serif'],
+                        mono: ['Space Mono', 'monospace']
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                        'float': 'float 6s ease-in-out infinite'
+                    },
+                    keyframes: {
+                        glow: {
+                            '0%': {
+                                boxShadow: '0 0 5px rgba(5, 217, 232, 0.5), 0 0 10px rgba(5, 217, 232, 0.3)'
+                            },
+                            '100%': {
+                                boxShadow: '0 0 10px rgba(5, 217, 232, 0.8), 0 0 20px rgba(5, 217, 232, 0.5), 0 0 30px rgba(5, 217, 232, 0.3)'
+                            }
+                        },
+                        float: {
+                            '0%, 100%': {
+                                transform: 'translateY(0)'
+                            },
+                            '50%': {
+                                transform: 'translateY(-10px)'
+                            }
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow-neon {
+                text-shadow: 0 0 5px currentColor, 0 0 10px currentColor, 0 0 15px currentColor;
+            }
+            .border-gradient {
+                border-image: linear-gradient(to right, theme('colors.neon.blue'), theme('colors.neon.purple')) 1;
+            }
+            .bg-grid {
+                background-size: 20px 20px;
+                background-image: 
+                    linear-gradient(to right, rgba(5, 217, 232, 0.1) 1px, transparent 1px),
+                    linear-gradient(to bottom, rgba(5, 217, 232, 0.1) 1px, transparent 1px);
+            }
+            .scrollbar-thin {
+                scrollbar-width: thin;
+            }
+            .scrollbar-thin::-webkit-scrollbar {
+                width: 4px;
+            }
+            .scrollbar-thin::-webkit-scrollbar-track {
+                background: theme('colors.dark.800');
+            }
+            .scrollbar-thin::-webkit-scrollbar-thumb {
+                background: theme('colors.neon.blue');
+                border-radius: 2px;
+            }
+            .backdrop-blur-xs {
+                backdrop-filter: blur(2px);
+            }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-dark-900 text-gray-200 font-mono min-h-screen flex items-center justify-center">
+    <!-- 背景网格效果 -->
+    <div class="fixed inset-0 bg-grid opacity-30 pointer-events-none"></div>
+    
+    <!-- 登录卡片 -->
+    <div class="w-full max-w-md bg-dark-800/90 backdrop-blur-xs border border-dark-600 rounded-lg p-8 relative overflow-hidden">
+        <!-- 装饰效果 -->
+        <div class="absolute -top-24 -right-24 w-48 h-48 bg-neon-blue/20 rounded-full blur-3xl"></div>
+        <div class="absolute -bottom-24 -left-24 w-48 h-48 bg-neon-purple/20 rounded-full blur-3xl"></div>
+        
+        <!-- 登录表单 -->
+        <div class="relative z-10">
+            <div class="text-center mb-8">
+                <h1 class="text-3xl font-cyber font-bold text-white mb-2">
+                    <span class="text-neon-blue">OODaiP</span>
+                    <span class="text-neon-pink">聊天室</span>
+                </h1>
+                <p class="text-gray-400 text-sm">连接世界，从这里开始</p>
+            </div>
+            
+            <form id="login-form" class="space-y-6">
+                <!-- 昵称输入 -->
+                <div>
+                    <label for="nickname" class="block text-sm font-medium text-gray-400 mb-1">昵称</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">
+                            <i class="fas fa-user"></i>
+                        </span>
+                        <input type="text" id="nickname" name="nickname" placeholder="请输入您的昵称" 
+                               class="w-full bg-dark-700 border border-dark-600 rounded-lg py-3 pl-10 pr-4 text-white 
+                                      focus:outline-none focus:ring-2 focus:ring-neon-blue/50 focus:border-transparent transition-all">
+                    </div>
+                </div>
+                
+                <!-- 密码输入 -->
+                <div>
+                    <label for="password" class="block text-sm font-medium text-gray-400 mb-1">密码</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">
+                            <i class="fas fa-lock"></i>
+                        </span>
+                        <input type="password" id="password" name="password" placeholder="请输入密码 (123456)" 
+                               class="w-full bg-dark-700 border border-dark-600 rounded-lg py-3 pl-10 pr-4 text-white 
+                                      focus:outline-none focus:ring-2 focus:ring-neon-blue/50 focus:border-transparent transition-all">
+                    </div>
+                </div>
+                
+                <!-- 服务器选择 -->
+                <div>
+                    <label for="server" class="block text-sm font-medium text-gray-400 mb-1">服务器地址</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">
+                            <i class="fas fa-server"></i>
+                        </span>
+                        <select id="server" name="server" 
+                                class="w-full bg-dark-700 border border-dark-600 rounded-lg py-3 pl-10 pr-10 appearance-none 
+                                       text-white focus:outline-none focus:ring-2 focus:ring-neon-blue/50 focus:border-transparent transition-all">
+                            <option value="">请选择服务器</option>
+                            <!-- 服务器选项将通过JavaScript动态加载 -->
+                        </select>
+                        <span class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-gray-500">
+                            <i class="fas fa-chevron-down text-xs"></i>
+                        </span>
+                    </div>
+                </div>
+                
+                <!-- 错误消息 -->
+                <div id="error-message" class="text-neon-pink text-sm hidden"></div>
+                
+                <!-- 登录按钮 -->
+                <button type="submit" id="login-btn" 
+                        class="w-full bg-gradient-to-r from-neon-blue to-neon-purple text-white font-cyber py-3 rounded-lg 
+                               hover:opacity-90 transition-opacity flex items-center justify-center space-x-2 animate-glow">
+                    <span>登录</span>
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        // 加载服务器列表
+        async function loadServers() {
+            try {
+                const response = await fetch('/get_servers');
+                const data = await response.json();
+                const serverSelect = document.getElementById('server');
+                
+                data.forEach(server => {
+                    const option = document.createElement('option');
+                    option.value = server.url;
+                    option.textContent = server.name + ' - ' + server.url;
+                    serverSelect.appendChild(option);
+                });
+            } catch (error) {
+                console.error('加载服务器列表失败:', error);
+                document.getElementById('error-message').textContent = '加载服务器列表失败';
+                document.getElementById('error-message').classList.remove('hidden');
+            }
+        }
+        
+        // 登录处理
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const nickname = document.getElementById('nickname').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const server = document.getElementById('server').value;
+            const errorMsg = document.getElementById('error-message');
+            
+            // 简单验证
+            if (!nickname) {
+                errorMsg.textContent = '请输入昵称';
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+            
+            if (!password) {
+                errorMsg.textContent = '请输入密码';
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+            
+            if (!server) {
+                errorMsg.textContent = '请选择服务器';
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+            
+            errorMsg.classList.add('hidden');
+            
+            try {
+                const response = await fetch('/verify_login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ nickname, password, server })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // 登录成功，跳转到聊天室
+                    window.location.href = `/chat?nickname=${encodeURIComponent(data.nickname)}`;
+                } else {
+                    errorMsg.textContent = data.message || '登录失败';
+                    errorMsg.classList.remove('hidden');
+                }
+            } catch (error) {
+                console.error('登录失败:', error);
+                errorMsg.textContent = '登录失败，请稍后重试';
+                errorMsg.classList.remove('hidden');
+            }
+        });
+        
+        // 页面加载时加载服务器列表
+        window.addEventListener('DOMContentLoaded', loadServers);
+    </script>
+</body>
+</html>
