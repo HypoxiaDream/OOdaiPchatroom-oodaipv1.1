@@ -115,6 +115,13 @@
                 <p class="text-gray-400 text-sm">连接世界，从这里开始</p>
             </div>
             
+            <!-- 选项卡 -->
+            <div class="flex border-b border-dark-600 mb-6">
+                <button type="button" id="login-tab" class="flex-1 py-2 text-center text-neon-blue border-b-2 border-neon-blue font-medium" onclick="switchTab('login')">登录</button>
+                <button type="button" id="register-tab" class="flex-1 py-2 text-center text-gray-500 border-b-2 border-transparent font-medium hover:text-gray-300 transition-colors" onclick="switchTab('register')">注册</button>
+            </div>
+            
+            <!-- 登录表单 -->
             <form id="login-form" class="space-y-6">
                 <!-- 昵称输入 -->
                 <div>
@@ -170,6 +177,56 @@
                                hover:opacity-90 transition-opacity flex items-center justify-center space-x-2 animate-glow">
                     <span>登录</span>
                     <i class="fas fa-arrow-right"></i>
+                </button>
+            </form>
+            
+            <!-- 注册表单 -->
+            <form id="register-form" class="space-y-6 hidden">
+                <!-- 用户名输入 -->
+                <div>
+                    <label for="register-username" class="block text-sm font-medium text-gray-400 mb-1">用户名</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">
+                            <i class="fas fa-user-circle"></i>
+                        </span>
+                        <input type="text" id="register-username" name="username" placeholder="请输入用户名" 
+                               class="w-full bg-dark-700 border border-dark-600 rounded-lg py-3 pl-10 pr-4 text-white 
+                                      focus:outline-none focus:ring-2 focus:ring-neon-blue/50 focus:border-transparent transition-all">
+                    </div>
+                </div>
+                
+                <!-- 密码输入 -->
+                <div>
+                    <label for="register-password" class="block text-sm font-medium text-gray-400 mb-1">密码</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">
+                            <i class="fas fa-lock"></i>
+                        </span>
+                        <input type="password" id="register-password" name="password" placeholder="请输入密码 (至少6位)" 
+                               class="w-full bg-dark-700 border border-dark-600 rounded-lg py-3 pl-10 pr-4 text-white 
+                                      focus:outline-none focus:ring-2 focus:ring-neon-blue/50 focus:border-transparent transition-all">
+                    </div>
+                </div>
+                
+                <!-- 昵称输入 -->
+                <div>
+                    <label for="register-nickname" class="block text-sm font-medium text-gray-400 mb-1">昵称</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">
+                            <i class="fas fa-user"></i>
+                        </span>
+                        <input type="text" id="register-nickname" name="nickname" placeholder="请输入您的昵称" 
+                               class="w-full bg-dark-700 border border-dark-600 rounded-lg py-3 pl-10 pr-4 text-white 
+                                      focus:outline-none focus:ring-2 focus:ring-neon-blue/50 focus:border-transparent transition-all">
+                    </div>
+                </div>
+                
+                <!-- 注册按钮 -->
+                <button type="submit" id="register-btn" 
+                        class="w-full bg-gradient-to-r from-neon-purple to-neon-pink text-white font-cyber py-3 rounded-lg 
+                               hover:opacity-90 transition-opacity flex items-center justify-center space-x-2 animate-glow">
+                    <span>注册</span>
+                    <i class="fas fa-user-plus"></i>
                 </button>
             </form>
         </div>
@@ -247,6 +304,118 @@
             } catch (error) {
                 console.error('登录失败:', error);
                 errorMsg.textContent = '登录失败，请稍后重试';
+                errorMsg.classList.remove('hidden');
+            }
+        });
+        
+        // 选项卡切换函数
+        function switchTab(tabName) {
+            const loginTab = document.getElementById('login-tab');
+            const registerTab = document.getElementById('register-tab');
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+            const errorMsg = document.getElementById('error-message');
+            
+            // 重置错误消息
+            errorMsg.classList.add('hidden');
+            
+            if (tabName === 'login') {
+                // 切换到登录表单
+                loginTab.classList.add('text-neon-blue', 'border-neon-blue');
+                loginTab.classList.remove('text-gray-500', 'border-transparent', 'hover:text-gray-300');
+                
+                registerTab.classList.add('text-gray-500', 'border-transparent', 'hover:text-gray-300');
+                registerTab.classList.remove('text-neon-blue', 'border-neon-blue');
+                
+                loginForm.classList.remove('hidden');
+                registerForm.classList.add('hidden');
+            } else if (tabName === 'register') {
+                // 切换到注册表单
+                registerTab.classList.add('text-neon-blue', 'border-neon-blue');
+                registerTab.classList.remove('text-gray-500', 'border-transparent', 'hover:text-gray-300');
+                
+                loginTab.classList.add('text-gray-500', 'border-transparent', 'hover:text-gray-300');
+                loginTab.classList.remove('text-neon-blue', 'border-neon-blue');
+                
+                loginForm.classList.add('hidden');
+                registerForm.classList.remove('hidden');
+            }
+        }
+        
+        // 注册表单提交处理
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const username = document.getElementById('register-username').value.trim();
+            const password = document.getElementById('register-password').value.trim();
+            const nickname = document.getElementById('register-nickname').value.trim();
+            const errorMsg = document.getElementById('error-message');
+            
+            // 验证输入
+            if (!username) {
+                errorMsg.textContent = '请输入用户名';
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+            
+            if (username.length < 3 || username.length > 20) {
+                errorMsg.textContent = '用户名长度必须在3-20个字符之间';
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+            
+            if (!password) {
+                errorMsg.textContent = '请输入密码';
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+            
+            if (password.length < 6 || password.length > 20) {
+                errorMsg.textContent = '密码长度必须在6-20个字符之间';
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+            
+            if (!nickname) {
+                errorMsg.textContent = '请输入昵称';
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+            
+            if (nickname.length < 2 || nickname.length > 20) {
+                errorMsg.textContent = '昵称长度必须在2-20个字符之间';
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+            
+            errorMsg.classList.add('hidden');
+            
+            try {
+                const response = await fetch('/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username, password, nickname })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // 注册成功，切换到登录表单并显示成功消息
+                    errorMsg.textContent = '注册成功，请登录';
+                    errorMsg.classList.remove('hidden');
+                    errorMsg.classList.add('text-neon-green');
+                    switchTab('login');
+                    // 自动填充昵称
+                    document.getElementById('nickname').value = nickname;
+                } else {
+                    errorMsg.textContent = data.message || '注册失败';
+                    errorMsg.classList.remove('hidden');
+                }
+            } catch (error) {
+                console.error('注册失败:', error);
+                errorMsg.textContent = '注册失败，请稍后重试';
                 errorMsg.classList.remove('hidden');
             }
         });

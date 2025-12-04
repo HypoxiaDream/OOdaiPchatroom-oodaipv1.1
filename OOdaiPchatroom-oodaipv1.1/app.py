@@ -6,6 +6,9 @@ import re
 import requests
 import threading
 import queue
+import sqlite3
+import hashlib
+import os
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'oodaip-chatroom-secret-key-2024'
@@ -17,6 +20,32 @@ online_users = {}
 # 存储聊天历史记录
 chat_history = []
 MAX_HISTORY = 100
+
+# 数据库初始化
+DATABASE = 'chatroom.db'
+
+def get_db():
+    conn = sqlite3.connect(DATABASE)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+def init_db():
+    with app.app_context():
+        db = get_db()
+        db.execute('''
+            CREATE TABLE IF NOT EXISTS users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                username TEXT UNIQUE NOT NULL,
+                password TEXT NOT NULL,
+                nickname TEXT UNIQUE NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        ''')
+        db.commit()
+
+def hash_password(password):
+    """对密码进行MD5哈希处理"""
+    return hashlib.md5(password.encode('utf-8')).hexdigest()
 
 # 加载配置文件
 def load_config():
@@ -47,33 +76,95 @@ def get_servers():
 
 
 
-@app.route('/verify_login', methods=['POST'])
-def verify_login():
+@app.route('/register', methods=['POST'])
+def register():
     data = request.get_json()
-    nickname = data.get('nickname')
+    username = data.get('username')
     password = data.get('password')
-    server = data.get('server')
+    nickname = data.get('nickname')
     
-    # 验证昵称长度和格式
-    if len(nickname) > 20:
-        return jsonify({'success': False, 'message': '昵称长度不能超过20个字符'})
+    # 验证输入
+    if not username or not password or not nickname:
+        return jsonify({'success': False, 'message': '用户名、密码和昵称不能为空'})
+    
+    if len(username) < 3 or len(username) > 20:
+        return jsonify({'success': False, 'message': '用户名长度必须在3-20个字符之间'})
+    
+    if len(password) < 6 or len(password) > 20:
+        return jsonify({'success': False, 'message': '密码长度必须在6-20个字符之间'})
+    
+    if len(nickname) < 2 or len(nickname) > 20:
+        return jsonify({'success': False, 'message': '昵称长度必须在2-20个字符之间'})
+    
+    # 验证格式
+    if not re.match(r'^[a-zA-Z0-9_]+$', username):
+        return jsonify({'success': False, 'message': '用户名只能包含英文、数字和下划线'})
     
     if not re.match(r'^[\u4e00-\u9fa5a-zA-Z0-9_]+$', nickname):
         return jsonify({'success': False, 'message': '昵称只能包含中文、英文、数字和下划线'})
     
-    # 验证密码（固定为123456）
-    if password != '123456':
-        return jsonify({'success': False, 'message': '密码错误'})
+    # 连接数据库
+    db = get_db()
+    try:
+        # 检查用户名是否已存在
+        existing_user = db.execute('SELECT id FROM users WHERE username = ?', (username,)).fetchone()
+        if existing_user:
+            return jsonify({'success': False, 'message': '用户名已存在'})
+        
+        # 检查昵称是否已存在
+        existing_nickname = db.execute('SELECT id FROM users WHERE nickname = ?', (nickname,)).fetchone()
+        if existing_nickname:
+            return jsonify({'success': False, 'message': '昵称已存在'})
+        
+        # 插入新用户
+        hashed_password = hash_password(password)
+        db.execute(
+            'INSERT INTO users (username, password, nickname) VALUES (?, ?, ?)',
+            (username, hashed_password, nickname)
+        )
+        db.commit()
+        
+        return jsonify({'success': True, 'message': '注册成功，请登录'})
+    except sqlite3.IntegrityError:
+        return jsonify({'success': False, 'message': '用户名或昵称已存在'})
+    finally:
+        db.close()
+
+@app.route('/verify_login', methods=['POST'])
+def verify_login():
+    data = request.get_json()
+    username_or_nickname = data.get('nickname')  # 允许使用用户名或昵称登录
+    password = data.get('password')
+    server = data.get('server')
     
-    if not nickname or not server:
-        return jsonify({'success': False, 'message': '昵称和服务器不能为空'})
+    if not username_or_nickname or not password or not server:
+        return jsonify({'success': False, 'message': '用户名/昵称、密码和服务器不能为空'})
     
-    # 检查昵称是否已被使用
-    if nickname in online_users.values():
-        return jsonify({'success': False, 'message': '该昵称已被使用'})
-    
-    # 模拟登录成功，跳转到聊天室
-    return jsonify({'success': True, 'nickname': nickname, 'server': server})
+    # 连接数据库
+    db = get_db()
+    try:
+        # 查询用户（同时检查用户名和昵称）
+        user = db.execute(
+            'SELECT * FROM users WHERE username = ? OR nickname = ?',
+            (username_or_nickname, username_or_nickname)
+        ).fetchone()
+        
+        if not user:
+            return jsonify({'success': False, 'message': '用户不存在'})
+        
+        # 验证密码
+        hashed_password = hash_password(password)
+        if user['password'] != hashed_password:
+            return jsonify({'success': False, 'message': '密码错误'})
+        
+        # 检查昵称是否已被使用
+        if user['nickname'] in online_users.values():
+            return jsonify({'success': False, 'message': '该昵称已被使用'})
+        
+        # 登录成功，返回昵称和服务器
+        return jsonify({'success': True, 'nickname': user['nickname'], 'server': server})
+    finally:
+        db.close()
 
 @app.route('/config.json')
 def get_config():
@@ -782,5 +873,7 @@ def generate_command_response(nickname, message):
         return f'{nickname} 发送了一条特殊消息，但功能正在开发中'
 
 if __name__ == '__main__':
+    # 初始化数据库
+    init_db()
     # 使用socketio.run启动应用，使用默认异步模式
     socketio.run(app, host='0.0.0.0', port=8000, debug=True, allow_unsafe_werkzeug=True)
